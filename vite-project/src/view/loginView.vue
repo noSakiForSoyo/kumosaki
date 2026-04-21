@@ -17,13 +17,18 @@ const login =async () => {
   const valid =await formRef.value.validate().catch(() => false)
   if(!valid) return
   loading.value = true
+  console.log("111")
   try{
+
     const response = await doPost("/login",{
       username: form.username,
       password: form.password,
     })
     const {code,data, message} = response
+    console.log(response)
     if(code === 200){
+      const token = data?.token || data
+      localStorage.setItem('token', token)
       ElMessage.success(message||"登录成功")
       await router.push('/home')
     }
@@ -31,8 +36,10 @@ const login =async () => {
       ElMessage.error(message||"登录失败")
     }
   }catch(err){
+    console.log("333")
     ElMessage.error(err.message)
   }finally{
+    console.log("444")
     loading.value = false
   }
 

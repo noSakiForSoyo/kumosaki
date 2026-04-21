@@ -9,8 +9,14 @@ const routes = [
     {
         path: '/home',
         component: () => import('../view/home.vue')
+
+    },
+    {path: '/articles/:id',
+        component: () => import('../components/articles/Article.vue'),
+        props: true,
     },
     { path: '/', redirect: '/login' }
+
 ]
 const router = createRouter({
     history: createWebHistory(),
@@ -23,10 +29,6 @@ router.beforeEach((to, from, next) => {
     // 如果要访问需要登录的页面，但没有 token，则跳转到登录页
     if (to.meta.requiresAuth && !token) {
         next('/login')
-    }
-    // 如果已登录，访问登录/注册页，自动跳转到首页
-    else if (token && (to.path === '/login' || to.path === '/register')) {
-        next('/home')
     }
     else {
         next()  // 正常放行

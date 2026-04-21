@@ -42,8 +42,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
-
         // 第 3 步：获取 Token
+        
         String authHeader = request.getHeader("Authorization");
 
         // 第 4 步：非白名单接口必须有 Token
