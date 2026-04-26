@@ -1,9 +1,12 @@
 package com.nosakiforsoyo.server.model.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.nosakiforsoyo.server.model.domain.Article;
 import com.nosakiforsoyo.server.model.dto.ArticleDTO;
+import com.nosakiforsoyo.server.model.dto.ArticleDTOVO;
 import com.nosakiforsoyo.server.model.dto.ArticleHomeDTO;
 import com.nosakiforsoyo.server.model.dto.ArticleQueryDTO;
 import com.nosakiforsoyo.server.model.mapper.ArticleMapper;
@@ -55,6 +58,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper,Article> imple
         article.setArticleCover(articleDTO.getArticleCover());
         article.setCategoriesName(articleDTO.getCategoryName());
         article.setIsTop(articleDTO.getIsTop()!=null?articleDTO.getIsTop():0);
+        article.setUserId(1L);
         article.setStatus((byte) 1);
         return this.save(article);
     }
@@ -85,5 +89,43 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper,Article> imple
         }
         article.setIsTop(isTop);
         return this.updateById(article);
+    }
+    @Override
+    public ArticleDTOVO getArticleDetail(Long id){
+        ArticleDTOVO articleDTOVO =  new ArticleDTOVO();
+        Article article = articleMapper.selectOne(
+                new LambdaQueryWrapper<Article>()
+                        .eq(Article::getId,id)
+                        .eq(Article::getIsDeleted,0)
+                        .eq(Article::getStatus,1)
+        );
+        if(article==null){
+            return null;
+        }
+        ArticleDTO articleDTO = article.getArticleDTO();
+        articleDTOVO.setArticle(articleDTO);
+        Article prev = articleMapper.selectOne(
+                new LambdaQueryWrapper<Article>()
+                        .lt(Article::getId,id)
+                        .eq(Article::getIsDeleted,0)
+                        .eq(Article::getStatus,1)
+                        .orderByDesc(Article::getId)
+                        .last("limit 1")
+        );
+        if(prev!=null){
+            articleDTOVO.setPrevArticle(prev.getArticleDTO());
+        }
+        Article next = articleMapper.selectOne(
+                new LambdaQueryWrapper<Article>()
+                        .gt(Article::getId,id)
+                        .eq(Article::getIsDeleted,0)
+                        .eq(Article::getStatus,1)
+                        .orderByAsc(Article::getId)
+                        .last("limit 1")
+        );
+        if(next!=null){
+            articleDTOVO.setNextArticle(next.getArticleDTO());
+        }
+        return articleDTOVO;
     }
 }

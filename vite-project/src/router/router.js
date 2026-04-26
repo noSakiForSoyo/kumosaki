@@ -5,17 +5,27 @@ import {createRouter, createWebHistory, useRouter} from 'vue-router'
 
 const routes = [
     { path: '/login', component: () => import('../view/loginView.vue') },
+
     { path: '/register', component: () => import('../view/registerView.vue') },
+
     {
         path: '/home',
         component: () => import('../view/home.vue')
 
     },
+
     {path: '/articles/:id',
         component: () => import('../components/articles/Article.vue'),
         props: true,
     },
-    { path: '/', redirect: '/login' }
+
+    { path: '/', redirect: '/login' },
+
+    {
+        path: '/admin/articles',
+        name: 'ArticleAdmin',
+        component: () => import('../view/ArticleAdmin.vue')
+    }
 
 ]
 const router = createRouter({

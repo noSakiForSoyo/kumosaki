@@ -3,6 +3,7 @@ package com.nosakiforsoyo.server.model.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.nosakiforsoyo.server.model.domain.Article;
 import com.nosakiforsoyo.server.model.dto.ArticleDTO;
+import com.nosakiforsoyo.server.model.dto.ArticleDTOVO;
 import com.nosakiforsoyo.server.model.dto.ArticleHomeDTO;
 import com.nosakiforsoyo.server.model.dto.ArticleQueryDTO;
 import com.nosakiforsoyo.server.model.result.Result;
@@ -56,8 +57,8 @@ public class ArticleController {
      * @return
      */
     @GetMapping("/{articleId}")
-    public Result<ArticleDTO> getArticle(@PathVariable("articleId") Long articleId)  {
-        ArticleDTO article =articleService.getArticleById(articleId);
+    public Result<ArticleDTOVO> getArticle(@PathVariable("articleId") Long articleId)  {
+        ArticleDTOVO article =articleService.getArticleDetail(articleId);
         if (article == null) {
             return Result.fail("文章不存在");
         }
@@ -85,7 +86,7 @@ public class ArticleController {
      * @param articleDTO
      * @return
      */
-    @PostMapping("/create/{id}")
+    @PostMapping("/create")
     public Result<String> createArticle(@RequestBody  ArticleDTO articleDTO) {
         boolean success = articleService.CreateArticle(articleDTO);
         return success? Result.ok("文章发布成功"):Result.fail("发布失败");

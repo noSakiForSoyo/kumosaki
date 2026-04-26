@@ -2,6 +2,7 @@ package com.nosakiforsoyo.server.model.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.nosakiforsoyo.server.model.dto.ArticleDTO;
+import com.nosakiforsoyo.server.model.dto.ArticleDTOVO;
 import com.nosakiforsoyo.server.model.dto.ArticleHomeDTO;
 import com.nosakiforsoyo.server.model.dto.ArticleQueryDTO;
 
@@ -22,4 +23,7 @@ public interface ArticleService {
     boolean DeleteArticle(Long id);
 
     boolean ToBeTop(Long id, Integer isTop);
+
+
+    ArticleDTOVO getArticleDetail(Long id);
 }

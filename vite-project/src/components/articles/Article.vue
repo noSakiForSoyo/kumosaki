@@ -16,35 +16,43 @@
         <!-- 标签 -->
         <div class="tags" v-if="article.tagNameList && article.tagNameList.length">
           <el-tag v-for="tag in article.tagNameList" :key="tag" size="small">
-            {{ tag }}
+            #{{ tag }}
           </el-tag>
         </div>
       </div>
 
-      <!-- 文章正文 - 使用 markdown-it 安全渲染 -->
+      <!-- 文章正文（优化后的 Markdown 渲染） -->
       <div class="article-content" v-html="renderedContent"></div>
 
-      <!-- 上一篇 / 下一篇 -->
-      <div class="navigation">
-        <div v-if="prevArticle" class="nav-btn prev" @click="goToPrev">
-          ← {{ prevArticle.articleTitle }}
-        </div>
-        <div v-if="nextArticle" class="nav-btn next" @click="goToNext">
-          {{ nextArticle.articleTitle }} →
+      <div class="article-navigation">
+        <div class="nav-wrap">
+          <div v-if="prevArticle" class="nav-item prev" @click="goToArticle(prevArticle.id)">
+            <span class="nav-label">← 上一篇</span>
+            <span class="nav-title">{{ prevArticle.articleTitle }}</span>
+          </div>
+          <div v-if="nextArticle" class="nav-item next" @click="goToArticle(nextArticle.id)">
+            <span class="nav-label">下一篇 →</span>
+            <span class="nav-title">{{ nextArticle.articleTitle }}</span>
+          </div>
+          <div v-if="!prevArticle && !nextArticle" class="nav-item disabled">暂无更多文章</div>
         </div>
       </div>
-    </div>
 
-    <div v-else class="loading">加载中...</div>
+      <!-- 评论区占位 -->
+      <div class="comment-section">
+        <h3>💬 评论区</h3>
+        <p class="placeholder">评论功能开发中...</p>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import {ref, onMounted, computed, watch} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Calendar, Folder, View } from '@element-plus/icons-vue'
 import TopNavBar from '../common/TopNavBar.vue'
-import articleApi from '../../api/articles.js'
+import articleApi from '../../../src/api/article.js'
 import markdownIt from 'markdown-it'
 
 const route = useRoute()
@@ -57,12 +65,13 @@ const nextArticle = ref(null)
 const md = new markdownIt({
   html: true,
   linkify: true,
-  typographer: true
+  typographer: true,
+  breaks: true
 })
 
-// 计算属性：安全渲染 Markdown
+// 安全渲染 Markdown
 const renderedContent = computed(() => {
-  if (!article.value || !article.value.articleContent) return ''
+  if (!article.value?.articleContent) return '<p>暂无内容</p>'
   return md.render(article.value.articleContent)
 })
 
@@ -72,9 +81,12 @@ const loadArticle = async () => {
 
   try {
     const res = await articleApi.getArticle(id)
-    article.value = res.data
+    console.log(res)
+    article.value = res.data.article
+    prevArticle.value = res.data.prevArticle || null
+    nextArticle.value = res.data.nextArticle || null
   } catch (err) {
-    console.error('获取文章失败', err)
+    console.error('获取文章详情失败', err)
   }
 }
 
@@ -87,17 +99,19 @@ const formatDate = (date) => {
   })
 }
 
-const goToPrev = () => {
-  if (prevArticle.value) router.push(`/articles/${prevArticle.value.id}`)
+const goToArticle = (id) => {
+  router.push(`/articles/${id}`)
 }
 
-const goToNext = () => {
-  if (nextArticle.value) router.push(`/articles/${nextArticle.value.id}`)
-}
+watch(() => route.params.id, (newId) => {
+  if (newId) loadArticle()
+})
 
 onMounted(() => {
   loadArticle()
 })
+
+
 </script>
 
 <style scoped>
@@ -137,7 +151,7 @@ onMounted(() => {
 .tags {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -151,25 +165,49 @@ onMounted(() => {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
 }
 
-.navigation {
-  display: flex;
-  justify-content: space-between;
+.article-navigation {
   margin-top: 80px;
-  gap: 20px;
+  display: flex;
+  justify-content: center;
 }
-
-.nav-btn {
+.nav-wrap {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  max-width: 600px;
+}
+.nav-item {
   flex: 1;
-  padding: 16px 20px;
-  background: var(--bg-tertiary);
-  border-radius: 10px;
+  padding: 20px 24px;
+  background: var(--bg-tertiary, #f5f7fa);
+  border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s;
-  color: var(--text-primary);
+  border: 1px solid var(--border-color, #e0e0e0);
 }
-
-.nav-btn:hover {
-  background: var(--accent-blue);
+.nav-item:hover {
+  background: var(--accent-blue, #409eff);
   color: white;
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.2);
+}
+.nav-label {
+  display: block;
+  font-size: 13px;
+  opacity: 0.7;
+  margin-bottom: 6px;
+}
+.nav-title {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.disabled {
+  text-align: center;
+  flex: 2;
+  cursor: default;
+  opacity: 0.5;
 }
 </style>

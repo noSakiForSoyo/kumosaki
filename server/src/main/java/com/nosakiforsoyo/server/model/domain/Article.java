@@ -2,9 +2,9 @@ package com.nosakiforsoyo.server.model.domain;
 
 import com.baomidou.mybatisplus.annotation.*;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
-import lombok.Data;
+import com.nosakiforsoyo.server.model.dto.ArticleDTO;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.stereotype.Repository;
@@ -81,13 +81,13 @@ public class Article {
      * 创建时间
      */
     @TableField(value = "create_time")
-    private Date createTime;
+    private LocalDateTime createTime;
 
     /**
      * 更新时间
      */
     @TableField(value = "update_time")
-    private Date updateTime;
+    private LocalDateTime updateTime;
 
     /**
      * 逻辑删除
@@ -100,4 +100,18 @@ public class Article {
      */
     @TableField(exist = false)
     private String categoriesName;
+
+    public ArticleDTO getArticleDTO() {
+        ArticleDTO dto =  new ArticleDTO();
+        dto.setArticleTitle(articleTitle);
+        dto.setArticleContent(articleContent);
+        dto.setArticleCover(articleCover);
+        dto.setId(id);
+        dto.setIsTop(isTop);
+        dto.setViews(views);
+        dto.setCategoryName(categoriesName);
+        dto.setCreateTime(createTime);
+        dto.setUpdateTime(updateTime);
+        return dto;
+    }
 }

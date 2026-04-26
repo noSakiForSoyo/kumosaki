@@ -41,12 +41,20 @@
           </el-icon>
         </el-button>
 
-        <el-button class="login-btn" type="primary" @click="goToLogin">
-          <el-icon>
-            <User/>
-          </el-icon>
-          登录
-        </el-button>
+        <template v-if="!isLoggedIn">
+          <el-button type="primary" class="login-btn" @click="goToLogin">
+            <el-icon><User /></el-icon> 登录
+          </el-button>
+        </template>
+
+        <template v-else>
+          <el-button text class="icon-btn" @click="goToProfile">
+            个人主页
+          </el-button>
+          <el-button type="danger" class="logout-btn" @click="logout">
+            登出
+          </el-button>
+        </template>
       </div>
     </div>
 
@@ -56,8 +64,7 @@
 <script setup>
 import {useRoute, useRouter} from 'vue-router'
 import {Cpu, Notification, Search, Star, User} from '@element-plus/icons-vue'
-import {ref} from "vue";
-
+import {onMounted, ref} from "vue";
 const router = useRouter()
 const route = useRoute()
 
@@ -65,12 +72,26 @@ const goToLogin = () => router.push('/login')
 
 const isActive = (path) => route.path === path
 
+const isLoggedIn = ref(false)
 
 const emit = defineEmits(['trigger-search'])
 
 const triggerSearch = () => {
   emit('trigger-search')
 }
+const checkLoginStatus = () => {
+  const token = localStorage.getItem('token')
+  isLoggedIn.value = !!token   // token 存在就认为已登录
+}
+const logout = () => {
+  localStorage.removeItem('token')   // 清除 Token
+  isLoggedIn.value = false
+  router.push('/')
+}
+
+onMounted(() => {
+  checkLoginStatus()
+})
 </script>
 
 <style scoped>

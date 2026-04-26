@@ -71,7 +71,7 @@ import ArticleList from '../components/articles/ArticleList.vue'
 import Footer from '../components/footer/footer.vue'
 // API
 import blogApi from '../api/blog'
-import articleApi from '../api/articles'
+import articleApi from '../api/article.js'
 
 const hitokoto = ref('')
 const blogInfo = ref({})
