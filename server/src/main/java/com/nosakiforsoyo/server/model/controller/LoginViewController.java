@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -40,6 +41,8 @@ public class LoginViewController {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.get("username"), request.get("password")));
         String token = jwtUtil.generateToken(authentication);
+        Map<String, Object> map = new HashMap<>();
+        map.put("user",userMapper.findByLoginAct(request.get("username")));
         return Result.ok(token);
     }
 

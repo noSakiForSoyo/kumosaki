@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nosakiforsoyo.server.model.mapper.CategoryMapper">
+
+    <resultMap id="BaseResultMap" type="com.nosakiforsoyo.server.model.domain.Category">
+            <id property="id" column="id" />
+            <result property="categoryName" column="category_name" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,category_name,create_time,update_time
+    </sql>
+    <select id="selectCategoryList" resultType="com.nosakiforsoyo.server.model.domain.Category">
+        select category_name,id
+        from t_category
+    </select>
+    <select id="selectCategoryCount" resultType="com.nosakiforsoyo.server.model.domain.Category">
+        SELECT c.* ,(SELECT count(*) from t_article a
+                    WHERE a.category_id =c.id
+                    AND a.is_deleted = 0) as articleCount
+        from t_category c
+    </select>
+    <select id="selectByCategoryId" resultType="com.nosakiforsoyo.server.model.dto.ArticleHomeDTO">
+        SELECT
+            a.id,
+            a.article_title,
+            a.article_cover,
+            a.article_summary,
+            a.is_top,
+            a.views,
+            a.create_time,
+            c.category_name
+        FROM t_article a
+                 LEFT JOIN t_category c ON c.id=a.category_id
+        WHERE a.category_id = #{categoryId}
+        AND a.is_deleted = 0
+        AND a.status = 1
+     </select>
+</mapper>

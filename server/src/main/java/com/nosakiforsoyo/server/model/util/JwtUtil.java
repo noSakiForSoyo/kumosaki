@@ -17,7 +17,7 @@ import java.util.Objects;
 public class JwtUtil {
     private String secret = "no_saki_for_soyo_279289_kumo_saki_forever_world_ave_mujica";
 
-    private Long expiration = 3600000L;
+    private Long expiration = 360000000L;
     SecretKey key = Keys.hmacShaKeyFor(secret.getBytes());
     public String generateToken(Authentication authentication) {
 

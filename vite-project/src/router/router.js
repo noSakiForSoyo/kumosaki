@@ -1,6 +1,4 @@
-import {createRouter, createWebHistory, useRouter} from 'vue-router'
-
-
+import { createRouter, createWebHistory } from 'vue-router'
 
 
 const routes = [
@@ -14,7 +12,8 @@ const routes = [
 
     },
 
-    {path: '/articles/:id',
+    {
+        path: '/articles/:id',
         component: () => import('../components/articles/Article.vue'),
         props: true,
     },
@@ -22,10 +21,56 @@ const routes = [
     { path: '/', redirect: '/login' },
 
     {
-        path: '/admin/articles',
-        name: 'ArticleAdmin',
-        component: () => import('../view/ArticleAdmin.vue')
-    }
+        path: '/admin',
+        component: () => import('../view/AdminDashboard.vue'),
+        meta: { requiresAuth: true },
+        redirect: '/admin/articles',
+        children: [
+            {
+                path: 'articles',
+                name: 'ArticleAdmin',
+                component: () => import('../view/ArticleAdmin.vue'),
+                meta: { requiresAuth: true }
+            },
+            {
+                path: 'categories',
+                name: 'CategoryAdmin',
+                component: () => import('../view/CategoryAdmin.vue'),
+                meta: { requiresAuth: true }
+            },
+            {
+                path: 'notices',
+                name: 'NoticeAdmin',
+                component: () => import('../view/NoticeAdmin.vue'),
+                meta: { requiresAuth: true }
+            },
+            {
+                path: 'profile',
+                name: 'ProfileSettings',
+                component: () => import('../view/ProfileSettings.vue'),
+                meta: { requiresAuth: true }
+            }
+        ]
+    },
+    {
+        path: '/archive',
+        name: 'Archive',
+        component: () => import('../components/Archive.vue')
+    },
+    { path: '/categories', name: 'Categories', component: () => import('../components/Categories.vue') },
+
+    { path: '/tags', name: 'Tags', component: () => import('../components/Tags.vue') },
+
+    { path: '/friends', name: 'friends', component: () => import('../components/Link.vue') },
+
+    { path: '/about', name: 'About', component: () => import('../components/About.vue') },
+
+    {
+        path: '/profile',
+        name: 'ProfileSettings',
+        component: () => import('../view/ProfileSettings.vue'),
+        meta: { requiresAuth: true }
+    },
 
 ]
 const router = createRouter({

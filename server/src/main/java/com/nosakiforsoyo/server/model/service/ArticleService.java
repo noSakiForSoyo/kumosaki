@@ -7,10 +7,13 @@ import com.nosakiforsoyo.server.model.dto.ArticleHomeDTO;
 import com.nosakiforsoyo.server.model.dto.ArticleQueryDTO;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ArticleService {
 
     Page<ArticleHomeDTO> listArticleHome(ArticleQueryDTO articleQueryDTO);
+
+    Map<String,List<ArticleHomeDTO>> getArticleArchive();
 
     ArticleDTO getArticleById(Long id);
 

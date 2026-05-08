@@ -53,5 +53,11 @@ export default {
             method: 'put',
             data: params
         })
+    },
+    getArchive() {
+        return request({
+            url: '/articles/archive',
+            method: 'get'
+        })
     }
 }

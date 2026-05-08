@@ -69,6 +69,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/articles").permitAll()
                         .requestMatchers("/api/articles/**").permitAll()
                         .requestMatchers("/api/blog/info").permitAll()
+                        .requestMatchers("/api/comment/**").permitAll()
                         .anyRequest().permitAll())
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(jwtAuthenticationEntryPoint)

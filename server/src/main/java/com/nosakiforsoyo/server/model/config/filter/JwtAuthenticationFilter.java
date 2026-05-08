@@ -1,5 +1,7 @@
 package com.nosakiforsoyo.server.model.config.filter;
 
+import com.nosakiforsoyo.server.model.domain.User;
+import com.nosakiforsoyo.server.model.mapper.UserMapper;
 import com.nosakiforsoyo.server.model.util.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -26,6 +28,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private UserDetailsService userDetailsService;
 
+    @Autowired
+    private UserMapper userMapper;
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -37,7 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         System.out.println("请求路径: " + path);  // 调试用，能看到进没进过滤器
 
         // 第 2 步：白名单 - 登录注册接口直接放行（不要检查Token！）
-        if (path.startsWith("/api/login") || path.startsWith("/api/register")) {
+        if (path.startsWith("/api/login") || path.startsWith("/api/register") || path.startsWith("/api/category/with-count")) {
             System.out.println("白名单放行: " + path);
             filterChain.doFilter(request, response);
             return;
@@ -70,6 +74,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                     System.out.println("Token验证成功: " + username);
+                    User user = userMapper.findByLoginAct(username);
+                    request.setAttribute("user", user);
                 }
             }
         } catch (Exception e) {

@@ -6,18 +6,14 @@ import com.nosakiforsoyo.server.model.dto.ArticleDTO;
 import com.nosakiforsoyo.server.model.dto.ArticleDTOVO;
 import com.nosakiforsoyo.server.model.dto.ArticleHomeDTO;
 import com.nosakiforsoyo.server.model.dto.ArticleQueryDTO;
+import com.nosakiforsoyo.server.model.mapper.ArticleMapper;
 import com.nosakiforsoyo.server.model.result.Result;
 import com.nosakiforsoyo.server.model.service.ArticleService;
-import jakarta.servlet.ServletException;
-import lombok.Builder;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,6 +24,8 @@ public class ArticleController {
     private ArticleService articleService;
     @Autowired
     private Article article;
+    @Autowired
+    private ArticleMapper articleMapper;
 
     /**
      * 首页检索
@@ -70,15 +68,23 @@ public class ArticleController {
      * @return
      */
     @GetMapping("/search")
-    public Result<Page<ArticleHomeDTO>> searchArticles(@RequestParam String keyword,
-                                                   @RequestParam(defaultValue = "1") Integer current,
-                                                   @RequestParam(defaultValue = "10")  Integer pageSize){
+    public Result<Page<ArticleHomeDTO>> searchArticles(@RequestParam(required = false) String keyword,
+                                                       @RequestParam(defaultValue = "1") Integer current,
+                                                       @RequestParam(defaultValue = "10") Integer pageSize,
+                                                       @RequestParam(required = false) Long categoryId) {
         ArticleQueryDTO articleQueryDTO = new ArticleQueryDTO();
         articleQueryDTO.setPageSize(pageSize);
         articleQueryDTO.setCurrentPage(current);
         articleQueryDTO.setKeyWord(keyword);
+        articleQueryDTO.setCategoryId(categoryId);
         Page<ArticleHomeDTO> page = articleService.listArticleHome(articleQueryDTO);
         return Result.ok(page);
+    }
+
+    @GetMapping("/archive")
+    public Result<Map<String,List<ArticleHomeDTO>>> archiveArticles(@RequestParam(required = false) String keyword){
+        Map<String,List<ArticleHomeDTO>> map = articleService.getArticleArchive();
+        return Result.ok(map);
     }
 
     /**
@@ -86,6 +92,7 @@ public class ArticleController {
      * @param articleDTO
      * @return
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/create")
     public Result<String> createArticle(@RequestBody  ArticleDTO articleDTO) {
         boolean success = articleService.CreateArticle(articleDTO);
@@ -98,6 +105,7 @@ public class ArticleController {
      * @param id
      * @return
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/update/{id}")
     public Result<String> updateArticle(@RequestBody  ArticleDTO articleDTO,@PathVariable  Long id) {
         boolean success = articleService.UpdateArticle(id,articleDTO);
@@ -109,6 +117,7 @@ public class ArticleController {
      * @param id
      * @return
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
     public Result<String> deleteArticle(@PathVariable("id") Long id) {
         boolean success = articleService.DeleteArticle(id);
@@ -120,6 +129,7 @@ public class ArticleController {
      * @param articleDTO
      * @return
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/top/to")
     public Result<String> topArticles(@RequestBody ArticleDTO articleDTO) {
         Long id = articleDTO.getId();

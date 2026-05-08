@@ -76,36 +76,97 @@ const getSummary = (article) => {
 
 <style scoped>
 .article-card {
+  position: relative;
   margin-bottom: 20px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg, 14px);
   overflow: hidden;
-  transition: all 0.3s;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--bg-secondary), var(--bg-secondary)) padding-box,
+    linear-gradient(135deg, var(--card-edge-a), var(--card-edge-b), var(--card-edge-c)) border-box;
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s ease,
+    filter 0.35s ease;
+}
+
+.article-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--card-inset-line);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.article-card :deep(.el-card__body) {
+  position: relative;
+  z-index: 1;
+}
+
+.article-card::after {
+  content: '';
+  position: absolute;
+  inset: -40% -60%;
+  background: var(--card-shine-stripe);
+  transform: translateX(-100%) rotate(8deg);
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: var(--card-shine-blend);
 }
 
 .article-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--card-hover-shadow);
+}
+
+.article-card:hover::after {
+  transform: translateX(100%) rotate(8deg);
+}
+
+.article-card:hover :deep(.cover-img img),
+.article-card:hover :deep(.el-image__inner) {
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-card::after {
+    display: none;
+  }
+
+  .article-card:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .article-wrapper {
+  position: relative;
+  z-index: 1;
   display: flex;
-  height: 220px;
+  min-height: 200px;
+  background: var(--bg-secondary);
 }
 
 .article-cover {
-  width: 45%;
+  width: 42%;
+  min-width: 140px;
   overflow: hidden;
+  background: var(--bg-tertiary);
 }
 
 .cover-img {
   width: 100%;
   height: 100%;
-  transition: transform 0.4s;
+  min-height: 180px;
 }
 
-.article-card:hover .cover-img {
-  transform: scale(1.08);
+.cover-img :deep(img),
+.cover-img :deep(.el-image__inner) {
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 
 .article-content {
   flex: 1;
@@ -158,8 +219,34 @@ const getSummary = (article) => {
 }
 
 .top-tag {
-  color: #ff7242;
+  color: var(--accent-warm, #ff9b4a);
   font-weight: 600;
   margin-right: 8px;
+}
+
+@media (max-width: 640px) {
+  .article-wrapper {
+    flex-direction: column;
+    min-height: unset;
+  }
+
+  .article-cover {
+    width: 100%;
+    min-width: unset;
+    height: 200px;
+  }
+
+  .cover-img {
+    min-height: 200px;
+  }
+
+  .article-content {
+    padding: 18px 18px 20px;
+  }
+
+  .article-meta {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
 }
 </style>

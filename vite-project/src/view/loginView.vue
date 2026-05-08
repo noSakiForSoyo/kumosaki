@@ -1,8 +1,10 @@
 <script setup>
-import {defineComponent, reactive, ref} from 'vue'
+import { reactive, ref } from 'vue'
 import {ElMessage} from 'element-plus'
 import {doPost} from "../http/httpRequest.js";
 import {useRouter} from "vue-router"
+import {useUserStore} from '../store/user.js'
+const {setUser} = useUserStore()
 const router=useRouter()
 const form = reactive({
   username: '',
@@ -13,36 +15,31 @@ const formRef = ref(null)
 
 const loading = ref(false)
 
-const login =async () => {
-  const valid =await formRef.value.validate().catch(() => false)
-  if(!valid) return
+const login = async () => {
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
   loading.value = true
-  console.log("111")
-  try{
-
-    const response = await doPost("/login",{
+  try {
+    const response = await doPost('/login', {
       username: form.username,
       password: form.password,
     })
-    const {code,data, message} = response
-    console.log(response)
-    if(code === 200){
+    const { code, data, message } = response
+    if (code === 200) {
       const token = data?.token || data
+      const userInfo = data?.user || data
       localStorage.setItem('token', token)
-      ElMessage.success(message||"登录成功")
+      setUser(userInfo)
+      ElMessage.success(message || '登录成功')
       await router.push('/home')
+    } else {
+      ElMessage.error(message || '登录失败')
     }
-    else{
-      ElMessage.error(message||"登录失败")
-    }
-  }catch(err){
-    console.log("333")
-    ElMessage.error(err.message)
-  }finally{
-    console.log("444")
+  } catch (err) {
+    ElMessage.error(err.message || '登录请求失败')
+  } finally {
     loading.value = false
   }
-
 }
 
 const rules = {
@@ -229,7 +226,7 @@ const rules = {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-.register-link :hover {
+.register-link span:hover {
   color: white;
   text-decoration: underline;
 }

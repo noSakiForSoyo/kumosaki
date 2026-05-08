@@ -19,11 +19,14 @@
     <result column="edit_time" jdbcType="TIMESTAMP" property="editTime" />
     <result column="edit_by" jdbcType="INTEGER" property="editBy" />
     <result column="last_login_time" jdbcType="TIMESTAMP" property="lastLoginTime" />
+    <result column="user_avatar" jdbcType="VARCHAR" property="userAvatar" />
+    <result column="user_role" jdbcType="VARCHAR" property="userRole" />
   </resultMap>
   <sql id="Base_Column_List">
     <!--@mbg.generated-->
     id, login_act, login_pwd, `name`, phone, email, account_no_expired, credentials_no_expired, 
-    account_no_locked, account_enabled, create_time, create_by, edit_time, edit_by, last_login_time
+    account_no_locked, account_enabled, create_time, create_by, edit_time, edit_by, last_login_time,
+    user_avatar, user_role
   </sql>
   <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
     <!--@mbg.generated-->
@@ -39,13 +42,13 @@
   </delete>
   <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nosakiforsoyo.server.model.domain.User" useGeneratedKeys="true">
     <!--@mbg.generated-->
-    insert into t_user (login_act, login_pwd, `name`, 
+    insert into t_user (login_act, login_pwd, `name`, user_avatar,
       phone, email, account_no_expired, 
       credentials_no_expired, account_no_locked, 
       account_enabled, create_time, create_by, 
       edit_time, edit_by, last_login_time
       )
-    values (#{loginAct,jdbcType=VARCHAR}, #{loginPwd,jdbcType=VARCHAR}, #{name,jdbcType=VARCHAR}, 
+    values (#{loginAct,jdbcType=VARCHAR}, #{loginPwd,jdbcType=VARCHAR}, #{name,jdbcType=VARCHAR}, #{userAvatar,jdbcType=VARCHAR},
       #{phone,jdbcType=VARCHAR}, #{email,jdbcType=VARCHAR}, #{accountNoExpired,jdbcType=INTEGER}, 
       #{credentialsNoExpired,jdbcType=INTEGER}, #{accountNoLocked,jdbcType=INTEGER}, 
       #{accountEnabled,jdbcType=INTEGER}, #{createTime,jdbcType=TIMESTAMP}, #{createBy,jdbcType=INTEGER}, 
@@ -65,6 +68,9 @@
       <if test="name != null">
         `name`,
       </if>
+        <if test="userAvatar != null">
+           user_avatar,
+        </if>
       <if test="phone != null">
         phone,
       </if>
@@ -157,6 +163,9 @@
       <if test="name != null">
         `name` = #{name,jdbcType=VARCHAR},
       </if>
+        <if test="userAvatar != null">
+         user_avatar = #{userAvatar,jdbcType=VARCHAR},
+        </if>
       <if test="phone != null">
         phone = #{phone,jdbcType=VARCHAR},
       </if>
@@ -200,6 +209,7 @@
       login_pwd = #{loginPwd,jdbcType=VARCHAR},
       `name` = #{name,jdbcType=VARCHAR},
       phone = #{phone,jdbcType=VARCHAR},
+      user_avatar = #{userAvatar,jdbcType=VARCHAR},
       email = #{email,jdbcType=VARCHAR},
       account_no_expired = #{accountNoExpired,jdbcType=INTEGER},
       credentials_no_expired = #{credentialsNoExpired,jdbcType=INTEGER},
@@ -214,18 +224,19 @@
   </update>
 
   <select id="findByLoginAct" resultMap="BaseResultMap">
-          SELECT
-          id,
-          login_act,
-          login_pwd,
-          name,
-          phone,
-          email,
-          account_no_expired,
-          credentials_no_expired,
-          account_no_locked
-          FROM t_user
-          WHERE login_act = #{loginAct}
-    </select>
+      SELECT id,
+             login_act,
+             login_pwd,
+             name,
+             phone,
+             email,
+             account_no_expired,
+             credentials_no_expired,
+             account_no_locked,
+             user_avatar,
+             user_role
+      FROM t_user
+      WHERE login_act = #{loginAct}
+  </select>
 
 </mapper>

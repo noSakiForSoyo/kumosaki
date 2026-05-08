@@ -1,8 +1,8 @@
 <template>
-  <div class="admin-container">
+  <div class="article-admin">
     <el-card>
-      <div class="page-header">
-        <h2>文章管理</h2>
+      <div class="section-header">
+        <h3>文章管理</h3>
         <el-button type="primary" @click="openCreateDialog">
           <el-icon><Plus /></el-icon> 新建文章
         </el-button>
@@ -73,17 +73,31 @@
         </el-form-item>
 
         <el-form-item label="分类">
-          <el-select v-model="formData.categoryId" placeholder="请选择分类" style="width: 100%">
-            <el-option v-for="cat in categoryList" :key="cat.id" :label="cat.name" :value="cat.categoryName" />
+          <el-select
+            v-model="formData.categoryId"
+            clearable
+            filterable
+            placeholder="请选择分类"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="cat in categoryList"
+              :key="cat.id"
+              :label="cat.categoryName"
+              :value="cat.id"
+            />
           </el-select>
         </el-form-item>
 
         <el-form-item label="正文" required>
-          <el-input
-              v-model="formData.articleContent"
-              type="textarea"
-              :rows="18"
-              placeholder="请输入文章内容（支持 Markdown）"
+          <MdEditor
+            id="article-admin-md"
+            v-model="formData.articleContent"
+            :theme="mdEditorTheme"
+            language="zh-CN"
+            preview-theme="github"
+            :style="mdEditorStyle"
+            placeholder="使用左侧编辑、右侧实时预览；支持工具栏与快捷键"
           />
         </el-form-item>
       </el-form>
@@ -97,11 +111,22 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
+import { MdEditor } from 'md-editor-v3'
+import 'md-editor-v3/lib/style.css'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import articleApi from '../api/article.js'
 import categoryApi from '../api/category.js'
+
+/** 与导航栏 / 全站 `html[data-theme]` 一致，供 md-editor 亮暗主题 */
+const mdEditorTheme = ref(
+  typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+)
+const mdEditorStyle = computed(() => ({
+  height: 'min(52vh, 520px)',
+  minHeight: '360px'
+}))
 
 const articleList = ref([])
 const loading = ref(false)
@@ -121,6 +146,7 @@ const formData = ref({
   articleTitle: '',
   articleContent: '',
   articleCover: '',
+  /** 与后端 ArticleDTO.categoryId、t_category.id 一致 */
   categoryId: null,
   isTop: 0
 })
@@ -166,46 +192,65 @@ const openCreateDialog = () => {
   dialogVisible.value = true
 }
 
-// 编辑文章
 const editArticle = async (row) => {
   dialogTitle.value = '编辑文章'
-  // 先用表格行数据填充基础字段（id、标题、分类名等）
-  formData.value = {
-    id: row.id,
-    articleTitle: row.articleTitle || '',
-    articleCover: row.articleCover || '',
-    categoryName: row.categoryName || '',
-    isTop: row.isTop ?? 0,
-    articleContent: '' // 先占位
-  }
-  // 请求详细信息，获取正文
   try {
     const res = await articleApi.getArticle(row.id)
-    if (res?.data?.article) {
-      const article = res.data.article
-      formData.value.articleContent = article.articleContent || ''
-      formData.value.categoryName = article.categoryName ?? formData.value.categoryName
-      formData.value.articleCover = article.articleCover ?? formData.value.articleCover
+    const article = res?.data?.article
+    if (!article) {
+      ElMessage.error('文章不存在')
+      return
     }
-  } catch (err) {
-    console.error('获取文章详情失败', err)
+    formData.value = {
+      id: row.id,
+      articleTitle: article.articleTitle || '',
+      articleCover: article.articleCover || '',
+      categoryId:
+        article.categoryId != null && article.categoryId !== ''
+          ? Number(article.categoryId)
+          : null,
+      isTop: article.isTop ?? row.isTop ?? 0,
+      articleContent: article.articleContent || ''
+    }
+    dialogVisible.value = true
+  } catch {
+    ElMessage.error('获取文章详情失败')
   }
-  dialogVisible.value = true
+}
+
+const buildArticlePayload = () => {
+  const f = formData.value
+  return {
+    articleTitle: f.articleTitle,
+    articleContent: f.articleContent,
+    articleCover: f.articleCover || undefined,
+    categoryId: f.categoryId != null && f.categoryId !== '' ? Number(f.categoryId) : null,
+    isTop: f.isTop ?? 0
+  }
 }
 
 // 保存（新建或编辑）
 const saveArticle = async () => {
+  if (!formData.value.articleTitle?.trim()) {
+    ElMessage.warning('请填写标题')
+    return
+  }
+  if (!formData.value.articleContent?.trim()) {
+    ElMessage.warning('请填写正文')
+    return
+  }
   saving.value = true
   try {
+    const payload = buildArticlePayload()
     if (formData.value.id) {
-      await articleApi.updateArticle(formData.value.id, formData.value)
+      await articleApi.updateArticle(formData.value.id, payload)
     } else {
-      await articleApi.createArticle(formData.value)
+      await articleApi.createArticle(payload)
     }
     ElMessage.success('保存成功')
     dialogVisible.value = false
     await loadArticles()
-  } catch (err) {
+  } catch {
     ElMessage.error('保存失败')
   } finally {
     saving.value = false
@@ -233,22 +278,72 @@ const toggleTop = async (row) => {
 const loadCategories = async () => {
   try {
     const res = await categoryApi.getAllCategory()
-    console.log(res)
-    categoryList.value = res?.data || []
-  } catch (err) {
-    console.error('加载分类失败', err)
+    categoryList.value = Array.isArray(res?.data) ? res.data : []
+  } catch {
+    categoryList.value = []
+    ElMessage.warning('分类列表加载失败，请检查接口或登录状态')
   }
 }
 
+let mdThemeObserver
 onMounted(() => {
+  const syncMdTheme = () => {
+    mdEditorTheme.value = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+  }
+  syncMdTheme()
+  mdThemeObserver = new MutationObserver(syncMdTheme)
+  mdThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   loadArticles()
   loadCategories()
+})
+
+onUnmounted(() => {
+  mdThemeObserver?.disconnect()
 })
 </script>
 
 <style scoped>
-.admin-container { padding: 20px; }
-.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.search-bar { margin-bottom: 20px; }
-.pagination { margin-top: 20px; display: flex; justify-content: center; }
+.article-admin {
+  /* content fills admin dashboard area */
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.section-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.search-bar {
+  margin-bottom: 20px;
+}
+
+.pagination {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+:deep(.el-card) {
+  border-radius: var(--radius-lg, 14px);
+  border-color: var(--border-color);
+  background: var(--bg-secondary);
+}
+
+:deep(.el-card__body) {
+  color: var(--text-primary);
+}
+
+:deep(.el-table) {
+  --el-table-bg-color: var(--bg-secondary);
+  --el-table-tr-bg-color: var(--bg-secondary);
+  --el-table-header-bg-color: var(--bg-tertiary);
+}
 </style>

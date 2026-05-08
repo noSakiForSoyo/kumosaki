@@ -109,6 +109,7 @@ public class Article {
         dto.setId(id);
         dto.setIsTop(isTop);
         dto.setViews(views);
+        dto.setCategoryId(categoryId);
         dto.setCategoryName(categoriesName);
         dto.setCreateTime(createTime);
         dto.setUpdateTime(updateTime);

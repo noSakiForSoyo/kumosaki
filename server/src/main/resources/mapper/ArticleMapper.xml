@@ -46,7 +46,11 @@
       <if  test="keyword != null and keyword != ''">
           AND a.article_title LIKE CONCAT('%', #{keyword}, '%')
       </if>
+        <if test="categoryId != null">
+            AND a.category_id = #{categoryId}
+        </if>
     </select>
+
 
   <select id="selectArticleDTOById" resultType="com.nosakiforsoyo.server.model.dto.ArticleDTO">
   Select
@@ -54,10 +58,11 @@
       a.article_content,
       a.article_cover,
       a.article_title,
+      a.category_id AS categoryId,
       a.views,
       a.create_time,
       a.update_time,
-      c.category_name
+      c.category_name AS categoryName
     FROM t_article a
     left join t_category c on c.id = a.category_id
       WHERE a.id=#{id}
@@ -88,5 +93,12 @@
         SELECT article_content
             FROM t_article
 
+    </select>
+    <select id="selectArticleForArchive" resultType="com.nosakiforsoyo.server.model.dto.ArticleHomeDTO">
+        SELECT
+            id,article_title,create_time
+            from t_article
+        WHERE status = 1 AND is_deleted = 0
+        ORDER BY create_time desc
     </select>
 </mapper>

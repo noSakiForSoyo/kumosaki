@@ -1,7 +1,6 @@
 package com.nosakiforsoyo.server.model.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.nosakiforsoyo.server.model.domain.Article;
@@ -14,7 +13,13 @@ import com.nosakiforsoyo.server.model.service.ArticleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ArticleServiceImpl extends ServiceImpl<ArticleMapper,Article> implements ArticleService {
@@ -33,6 +38,16 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper,Article> imple
         );
         page.setRecords(list);
         return page;
+    }
+
+    @Override
+    public Map<String,List<ArticleHomeDTO>> getArticleArchive(){
+        List<ArticleHomeDTO> list = articleMapper.selectArticleForArchive();
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        return list.stream().collect(Collectors.groupingBy(a
+                ->a.getCreateTime().format(formatter), LinkedHashMap::new,Collectors.toList()
+                ));
     }
 
     @Override
@@ -56,7 +71,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper,Article> imple
         article.setArticleContent(articleDTO.getArticleContent());
         article.setArticleTitle(articleDTO.getArticleTitle());
         article.setArticleCover(articleDTO.getArticleCover());
-        article.setCategoriesName(articleDTO.getCategoryName());
+        article.setCategoryId(articleDTO.getCategoryId());
         article.setIsTop(articleDTO.getIsTop()!=null?articleDTO.getIsTop():0);
         article.setUserId(1L);
         article.setStatus((byte) 1);
@@ -70,7 +85,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper,Article> imple
             article.setArticleContent(articleDTO.getArticleContent());
             article.setArticleTitle(articleDTO.getArticleTitle());
             article.setArticleCover(articleDTO.getArticleCover());
-            article.setCategoriesName(articleDTO.getCategoryName());
+            article.setCategoryId(articleDTO.getCategoryId());
             article.setIsTop(articleDTO.getIsTop()!=null?articleDTO.getIsTop():0);
         }
         return this.updateById(article);

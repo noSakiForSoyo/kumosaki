@@ -69,11 +69,15 @@ const formatDate = (date) => {
   flex-direction: column;
   gap: 20px;
   position: sticky;
-  top: 80px;
+  top: 88px;
 }
 
-.author-card, .notice-card {
-  border-radius: 12px;
+.author-card,
+.notice-card {
+  border-radius: var(--radius-lg, 14px);
+  border: 1px solid rgba(48, 54, 61, 0.85);
+  background: var(--bg-secondary) !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
 }
 
 .author-header {
@@ -83,7 +87,14 @@ const formatDate = (date) => {
 
 .author-avatar {
   margin-bottom: 12px;
-  border: 3px solid var(--accent-blue);
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--bg-secondary), var(--bg-secondary)) padding-box,
+    linear-gradient(145deg, var(--accent-blue), var(--accent-purple), rgba(63, 185, 80, 0.65)) border-box;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 12px 36px rgba(0, 0, 0, 0.35),
+    0 0 28px rgba(108, 182, 255, 0.12);
 }
 
 .author-name {

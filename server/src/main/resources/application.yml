@@ -1,5 +1,6 @@
 server:
   port: 8081
+  forward-headers-strategy: native
 
 spring:
   datasource:
@@ -7,22 +8,25 @@ spring:
 
     url: jdbc:mysql://localhost:3306/dlyk?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=UTC
 
-    username: root
+    username: kumosaki
 
-    password: 279289
+    password: ${DB_PASSWORD}
 
   data:
     redis:
-      host: 192.168.201.100
+      host: localhost
       port: 6379
-
-      database: 0
+      password: ${REDIS_PASSWORD}
 mybatis-plus:
   mapper-locations: classpath*:mapper/**/*.xml
   type-aliases-package: com.nosakiforsoyo.server.model.domain
   global-config:
     db-config:
       id-type: auto
-logging:
-  level:
-    root: debug
+
+
+imgurl:
+  uid: ymaabp
+  token: ${IMG_URL_TOKEN}
+  api:
+    url: https://www.imgurl.org/api/v3/upload

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nosakiforsoyo.server.model.mapper.CommentMapper">
+
+    <resultMap id="BaseResultMap" type="com.nosakiforsoyo.server.model.domain.Comment">
+            <id property="id" column="id" />
+            <result property="articleId" column="article_id" />
+            <result property="userId" column="user_id" />
+            <result property="content" column="content" />
+            <result property="parentId" column="parent_id" />
+            <result property="replyToId" column="reply_to_id" />
+            <result property="createTime" column="create_time" />
+            <result property="isDeleted" column="is_deleted" />
+    </resultMap>
+    <resultMap id="RootCommentMap" type="com.nosakiforsoyo.server.model.domain.Comment" autoMapping="true">
+        <id column="id" property="id"/>
+        <result column="childrenCount" property="childrenCount"/>
+        <collection property="childrenComment"
+                    ofType="com.nosakiforsoyo.server.model.domain.Comment"
+                    select="findChildComment"
+                    column="id"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id,article_id,user_id,content,parent_id,reply_to_id,
+        create_time,is_deleted
+    </sql>
+    <select id="findRootComment" resultMap="RootCommentMap"  resultType="com.nosakiforsoyo.server.model.domain.Comment">
+        SELECT c.*,
+               u.user_avatar             AS avatar,
+               ru.name                   as replyToName,
+               u.name                    as username
+                ,
+               (SELECT count(*)
+                from t_comment cc
+                where cc.parent_id = c.id
+                  AND cc.is_deleted = 0) as childrenCount
+        from t_comment c
+                 LEFT JOIN t_user u ON c.user_id = u.id
+                 LEFT JOIN t_user ru ON c.reply_to_id = ru.id
+        WHERE c.article_id = #{articleId}
+          AND c.parent_id IS NULL
+          AND c.is_deleted = 0
+        ORDER BY c.create_time DESC
+
+    </select>
+    <select id="findChildComment" resultMap="RootCommentMap" resultType="com.nosakiforsoyo.server.model.domain.Comment">
+        SELECT c.*, u.user_avatar AS avatar, ru.name as replyToName, u.name as username,
+        (SELECT count(*)
+         from t_comment cc
+         where cc.parent_id = #{commentId}
+           AND cc.is_deleted = 0
+                ) as  childrenCount
+        from t_comment c
+                 LEFT JOIN t_user u ON c.user_id = u.id
+                 LEFT JOIN t_user ru ON c.reply_to_id = ru.id
+        WHERE c.parent_id = #{commentId}
+          AND c.is_deleted = 0
+        ORDER BY c.create_time
+    </select>
+    <select id="selectByCommentId" resultType="com.nosakiforsoyo.server.model.domain.Comment">
+        SELECT c.*, u.user_avatar AS avatar, ru.name as replyToName, u.name as username
+        from t_comment c
+            LEFT JOIN t_user u ON c.user_id = u.id
+            LEFT JOIN t_user ru ON c.reply_to_id = ru.id
+        WHERE c.id = #{id}
+          AND c.is_deleted = 0
+    </select>
+    <select id="selectByArticleId" resultMap="RootCommentMap" resultType="com.nosakiforsoyo.server.model.domain.Comment">
+        SELECT c.*,
+               u.user_avatar             AS avatar,
+               ru.name                   as replyToName,
+               u.name                    as username
+                ,
+               (SELECT count(*)
+                from t_comment cc
+                where cc.parent_id = c.id
+                  AND cc.is_deleted = 0) as childrenCount
+        from t_comment c
+                 LEFT JOIN t_user u ON c.user_id = u.id
+                 LEFT JOIN t_user ru ON c.reply_to_id = ru.id
+        WHERE c.article_id = #{articleId}
+          AND c.is_deleted = 0
+        ORDER BY c.create_time DESC
+    </select>
+</mapper>

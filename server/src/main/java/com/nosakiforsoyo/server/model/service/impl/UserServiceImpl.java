@@ -1,10 +1,11 @@
 package com.nosakiforsoyo.server.model.service.impl;
 
+import com.nosakiforsoyo.server.model.config.sercurity.securityUser;
 import com.nosakiforsoyo.server.model.domain.User;
+import com.nosakiforsoyo.server.model.dto.UserDTO;
 import com.nosakiforsoyo.server.model.mapper.UserMapper;
 import com.nosakiforsoyo.server.model.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -20,18 +21,19 @@ public class UserServiceImpl implements UserService,UserDetailsService {
         User user = userMapper.findByLoginAct(username);
 
         if (user == null) {
-            // 如果用户不存在，抛出异常，Spring Security 会捕获并处理
             throw new UsernameNotFoundException("用户不存在");
         }
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getLoginAct())
-                .password(user.getLoginPwd())
-                .authorities(new SimpleGrantedAuthority("ROLE_USER")) // 这里简单写死，实际应从数据库查权限
-                .accountExpired(false)
-                .accountLocked(false)
-                .credentialsExpired(false)
-                .disabled(false)
-                .build();
+        return new securityUser(user);
+    }
+    @Override
+    public UserDTO updateById(User user){
+        userMapper.updateByPrimaryKey(user);
+        UserDTO userDTO = new UserDTO();
+        userDTO.setId(user.getId());
+        userDTO.setName(user.getName());
+        userDTO.setUserAvatar(user.getUserAvatar());
+        userDTO.setCreateTime(user.getCreateTime());
+        return userDTO;
     }
 }

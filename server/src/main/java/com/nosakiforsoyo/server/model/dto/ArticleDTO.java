@@ -15,6 +15,7 @@ public class ArticleDTO {
     private String articleContent;
     private String articleCover;
     private String categoryName;
+    private Long categoryId;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
     private Integer views;

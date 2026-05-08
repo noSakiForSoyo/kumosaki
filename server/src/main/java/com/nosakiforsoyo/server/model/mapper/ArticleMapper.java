@@ -22,4 +22,6 @@ public interface ArticleMapper extends BaseMapper<Article> {
     void increaseViews(Long id);
 
     ArticleDTO selectArticleDTOById(@Param("id")Long id);
+
+    List<ArticleHomeDTO> selectArticleForArchive();
 }
