@@ -8,7 +8,7 @@ export default defineConfig({
         port: 8000,
         proxy: {
             '/api': {
-                target: 'http://localhost:8081',
+                target: 'http://134.175.223.28:8081',
                 changeOrigin: true,
                 cookiePathRewrite: {'/api': ''}
             }
